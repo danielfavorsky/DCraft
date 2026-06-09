@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DCraft — Создание сайтов</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--purple:#a78bfa;--purple-dark:#7c3aed;--coral:#f97316;--glass-border:rgba(255,255,255,0.1);--text:#e2e8f0;--text2:#94a3b8}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;color:var(--text);background:#050510;overflow-x:hidden}
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+.card{border:1px solid rgba(255,255,255,0.08);border-radius:20px;backdrop-filter:blur(28px) saturate(120%);-webkit-backdrop-filter:blur(28px) saturate(120%);box-shadow:0 8px 40px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.06);position:relative;z-index:1;animation:cardPulse 8s ease-in-out infinite}
+@keyframes cardPulse{
+  0%  {background:rgba(30,18,70,0.65)}
+  25% {background:rgba(10,6,30,0.35)}
+  50% {background:rgba(40,14,80,0.65)}
+  75% {background:rgba(10,6,30,0.35)}
+  100%{background:rgba(30,18,70,0.65)}
+}
+
+nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);width:calc(100% - 40px);max-width:1060px;z-index:100;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;background:rgba(10,5,30,0.85);border:1px solid var(--glass-border);border-radius:50px;backdrop-filter:blur(20px)}
+.logo{font-size:20px;font-weight:900;background:linear-gradient(135deg,var(--purple),var(--coral));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links a{margin-left:24px;text-decoration:none;color:var(--text2);font-size:14px;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--purple)}
+.nav-btn{background:linear-gradient(135deg,var(--purple-dark),#4f46e5);color:#fff!important;padding:8px 22px;border-radius:25px}
+.nav-btn:hover{box-shadow:0 0 20px rgba(167,139,250,.5)}
+
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:120px 20px 80px;position:relative}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(167,139,250,0.15);border:1px solid rgba(167,139,250,0.3);color:var(--purple);padding:7px 18px;border-radius:20px;font-size:13px;font-weight:600;margin-bottom:24px}
+.hero h1{font-size:clamp(38px,7vw,72px);font-weight:900;line-height:1.1;margin-bottom:22px;color:#fff}
+.hero h1 span{background:linear-gradient(135deg,var(--purple),var(--coral));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:18px;color:var(--text2);max-width:580px;margin:0 auto 38px;line-height:1.7}
+.btn-primary{background:linear-gradient(135deg,var(--purple-dark),#4f46e5);color:#fff;border:none;padding:15px 36px;border-radius:30px;font-size:15px;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s;text-decoration:none;display:inline-block}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(124,58,237,.6)}
+
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px;max-width:860px;margin-left:auto;margin-right:auto}
+@media(max-width:700px){.hero-stats{grid-template-columns:repeat(2,1fr)}}
+.stat.card{padding:24px 16px;text-align:center}
+.stat-num{font-size:32px;margin-bottom:8px}
+.stat-label{font-size:15px;color:var(--text2);line-height:1.4}
+
+section{padding:90px 20px;position:relative;z-index:1}
+.container{max-width:1100px;margin:0 auto}
+.section-tag{display:inline-block;background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,.25);color:var(--purple);padding:5px 14px;border-radius:15px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+.section-title{font-size:clamp(26px,4vw,40px);font-weight:900;line-height:1.2;margin-bottom:36px;color:#fff}
+
+/* Uniform equal-height grids */
+.equal-grid{display:grid;gap:20px}
+.equal-grid.col2{grid-template-columns:repeat(2,1fr)}
+.equal-grid.col4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:800px){.equal-grid.col4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.equal-grid.col2,.equal-grid.col4{grid-template-columns:1fr}}
+
+.service-card.card{padding:32px 26px;display:flex;flex-direction:column}
+.service-icon{width:52px;height:52px;border-radius:14px;background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,.2);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:18px;flex-shrink:0}
+.service-card h3{font-size:21px;font-weight:800;color:#fff;margin-bottom:10px}
+.service-card p{color:var(--text2);font-size:16px;line-height:1.6;flex:1}
+.service-price{display:inline-block;margin-top:16px;font-weight:800;color:var(--purple);font-size:18px}
+
+.why-item.card{text-align:center;padding:28px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.why-icon{font-size:34px;margin-bottom:12px}
+.why-item h4{font-size:18px;font-weight:800;color:#fff;margin-bottom:8px}
+.why-item p{font-size:15px;color:var(--text2);line-height:1.5}
+
+.step.card{text-align:center;padding:28px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.step-num{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--purple-dark),#4f46e5);color:#fff;font-size:19px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 0 20px rgba(124,58,237,.5)}
+.step h4{color:#fff;font-size:17px;font-weight:700;margin-bottom:8px}
+.step p{color:var(--text2);font-size:15px;line-height:1.5}
+
+.cta-box.card{padding:56px 40px;text-align:center;margin-top:40px;background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(249,115,22,.15))}
+.cta-box h2{font-size:clamp(24px,4vw,38px);font-weight:900;color:#fff;margin-bottom:12px}
+.cta-box p{font-size:16px;color:var(--text2);margin-bottom:28px}
+.btn-glow{background:linear-gradient(135deg,var(--purple-dark),var(--coral));color:#fff;border:none;padding:15px 42px;border-radius:30px;font-size:15px;font-weight:800;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 0 30px rgba(124,58,237,.4)}
+.btn-glow:hover{transform:translateY(-3px);box-shadow:0 10px 40px rgba(124,58,237,.7)}
+
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:44px;align-items:start}
+@media(max-width:700px){.contact-grid{grid-template-columns:1fr}}
+.contact-left.card{padding:32px 28px}
+.contact-left h3{font-size:22px;font-weight:800;color:#fff;margin-bottom:12px}
+.contact-left p{color:var(--text2);line-height:1.7;margin-bottom:22px;font-size:14px}
+.contact-link{display:flex;align-items:center;gap:14px;margin-bottom:12px;text-decoration:none;color:var(--text);font-weight:600;font-size:14px;padding:16px 20px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--glass-border);transition:all .2s}
+.contact-link:hover{border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.08);color:var(--purple)}
+.contact-link svg{flex-shrink:0;width:24px;height:24px}
+.contact-link span{font-size:15px;font-weight:700}
+
+.contact-info.card{padding:32px 28px;display:flex;flex-direction:column;justify-content:center}
+.contact-info h3{font-size:22px;font-weight:800;color:#fff;margin-bottom:14px}
+.contact-info p{color:var(--text2);line-height:1.7;font-size:15px}
+
+footer{background:rgba(5,3,20,0.9);border-top:1px solid var(--glass-border);color:var(--text2);text-align:center;padding:26px 20px;font-size:13px;position:relative;z-index:1}
+footer span{color:var(--purple);font-weight:700}
+@media(max-width:600px){nav{padding:10px 18px}.nav-links{display:none}}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+  <div class="logo">DCraft</div>
+  <div class="nav-links">
+    <a href="#services">Услуги</a>
+    <a href="#advantages">Преимущества</a>
+    <a href="#process">Процесс</a>
+    <a href="#contact" class="nav-btn">Написать</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div style="max-width:720px;margin:0 auto;position:relative;z-index:1;width:100%">
+    <h1>Твой сайт —<br><span>моя работа</span></h1>
+    <p>Создаю современные лендинги и сайты с душой. Молодой разработчик с горящими глазами и свежим взглядом на дизайн.</p>
+    <a href="#contact" class="btn-primary">Заказать сайт</a>
+    <div class="hero-stats">
+      <div class="stat card"><div class="stat-num">🔥</div><div class="stat-label">Полная отдача каждому проекту</div></div>
+      <div class="stat card"><div class="stat-num">💡</div><div class="stat-label">Свежие идеи и современный дизайн</div></div>
+      <div class="stat card"><div class="stat-num">🤝</div><div class="stat-label">Честность и прозрачность в работе</div></div>
+      <div class="stat card"><div class="stat-num">📚</div><div class="stat-label">Постоянно учусь и расту</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="container">
+    <div class="section-tag">Услуги</div>
+    <div class="equal-grid col2">
+      <div class="service-card card">
+        <div class="service-icon">🎯</div>
+        <h3>Лендинг-страница</h3>
+        <p>Одностраничный сайт для продажи товара или услуги. Фокус на конверсию и призыв к действию.</p>
+        <span class="service-price">от 100$</span>
+      </div>
+      <div class="service-card card">
+        <div class="service-icon">🌐</div>
+        <h3>Корпоративный сайт</h3>
+        <p>Многостраничный сайт для вашего бизнеса с описанием услуг, командой и контактами.</p>
+        <span class="service-price">от 250$</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADVANTAGES -->
+<section id="advantages">
+  <div class="container">
+    <div class="section-tag">Преимущества</div>
+    <div class="equal-grid col4">
+      <div class="why-item card"><div class="why-icon">⚡</div><h4>Быстрая сдача</h4><p>Лендинг готов за 3–7 дней. Без затяжек.</p></div>
+      <div class="why-item card"><div class="why-icon">📱</div><h4>Адаптивный дизайн</h4><p>Отлично выглядит на любом устройстве.</p></div>
+      <div class="why-item card"><div class="why-icon">💰</div><h4>Доступные цены</h4><p>Честная цена без накруток за «имя».</p></div>
+      <div class="why-item card"><div class="why-icon">💬</div><h4>Постоянная связь</h4><p>На связи каждый день, держу в курсе.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="container">
+    <div class="section-tag">Как я работаю</div>
+    <div class="equal-grid col4">
+      <div class="step card"><div class="step-num">1</div><h4>Бриф</h4><p>Обсуждаем задачу, цели и пожелания по дизайну</p></div>
+      <div class="step card"><div class="step-num">2</div><h4>Дизайн</h4><p>Создаю макет и согласовываю его с вами</p></div>
+      <div class="step card"><div class="step-num">3</div><h4>Разработка</h4><p>Верстаю сайт по утверждённому макету</p></div>
+      <div class="step card"><div class="step-num">4</div><h4>Запуск</h4><p>Размещаю сайт и передаю вам в полное владение</p></div>
+    </div>
+    <div class="cta-box card">
+      <h2>Готов начать проект?</h2>
+      <p>Напиши мне сегодня и получи бесплатную консультацию!</p>
+      <button class="btn-glow" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Обсудить проект</button>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="section-tag">Контакты</div>
+    <div class="contact-grid">
+      <div class="contact-form card" style="padding:32px 28px">
+        <h3 style="font-size:20px;font-weight:800;color:#fff;margin-bottom:8px">Напиши напрямую</h3>
+        <p style="color:var(--text2);font-size:14px;margin-bottom:22px;line-height:1.6">Расскажи о своём проекте — я отвечу и предложу лучшее решение.</p>
+        <form id="contact-form" action="https://api.web3forms.com/submit" method="POST">
+          <input type="hidden" name="access_key" value="db33068c-f225-4723-8228-a206147fa7be">
+          <input type="hidden" name="subject" value="Новая заявка с DCraft">
+          <div style="margin-bottom:14px">
+            <label style="display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Ваше имя</label>
+            <input type="text" name="name" required placeholder="Как вас зовут?" style="width:100%;padding:11px 14px;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:12px;font-size:14px;font-family:inherit;color:#fff;outline:none">
+          </div>
+          <div style="margin-bottom:14px">
+            <label style="display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Телефон / Telegram</label>
+            <input type="text" name="contact" required placeholder="+номер телефона или @username" style="width:100%;padding:11px 14px;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:12px;font-size:14px;font-family:inherit;color:#fff;outline:none">
+          </div>
+          <div style="margin-bottom:20px">
+            <label style="display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Опишите проект</label>
+            <textarea name="message" required placeholder="Что нужно сделать? Какой бюджет?" rows="4" style="width:100%;padding:11px 14px;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:12px;font-size:14px;font-family:inherit;color:#fff;outline:none;resize:vertical"></textarea>
+          </div>
+          <button type="submit" style="width:100%;background:linear-gradient(135deg,var(--purple-dark),#4f46e5);color:#fff;border:none;padding:14px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .2s,box-shadow .2s" onmouseover="this.style.boxShadow='0 8px 25px rgba(124,58,237,.6)'" onmouseout="this.style.boxShadow='none'">Отправить заявку</button>
+        </form>
+        <div id="success-msg" style="display:none;text-align:center;padding:20px 0">
+          <div style="font-size:36px;margin-bottom:10px">🙌</div>
+          <p style="color:#fff;font-weight:700;font-size:16px">Сообщение отправлено!</p>
+          <p style="color:var(--text2);font-size:14px;margin-top:6px">Скоро свяжусь с тобой.</p>
+        </div>
+      </div>
+      <div class="contact-left card">
+        <!-- Telegram -->
+        <a href="https://t.me/daniel_f15" target="_blank" class="contact-link">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#229ED9"/><path d="M5.5 11.5l10-4c.6-.2 1.1.1.9.8l-1.7 8c-.1.5-.5.7-.9.4l-2.5-1.9-1.2 1.1c-.1.1-.3.2-.5.2l.2-2.6 4.8-4.3c.2-.2 0-.3-.3-.1L8 13.5l-2.3-.7c-.5-.2-.5-.5.5-.8z" fill="white"/></svg>
+          <span>Telegram</span>
+        </a>
+        <!-- WhatsApp -->
+        <a href="https://wa.me/996506059559" target="_blank" class="contact-link">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#25D366"/><path d="M17.5 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.2-.5 0-.2-.6-1.5-.8-2-.2-.5-.4-.5-.6-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.2.2 2 3 4.8 4.2.7.3 1.2.4 1.6.5.7.2 1.3.2 1.8.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.1-1.4-.1-.2-.3-.2-.6-.3z" fill="white"/></svg>
+          <span>WhatsApp</span>
+        </a>
+        <!-- Gmail -->
+        <a href="https://mail.google.com/mail/?view=cm&to=daniel.favorsky@gmail.com" target="_blank" class="contact-link">
+          <svg viewBox="0 0 24 24" style="pointer-events:none"><rect x="2" y="4" width="20" height="16" rx="2" fill="#fff"/><path d="M2 6l10 7 10-7V20H2V6z" fill="#fff"/><path d="M2 6l10 7 10-7" fill="none" stroke="#EA4335" stroke-width="1.5"/><rect x="2" y="4" width="20" height="16" rx="2" fill="none" stroke="#ddd" stroke-width="1"/></svg>
+          <span>Gmail</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 <span>DCraft</span> · Создание сайтов под ключ · Сделано с ❤️</p>
+</footer>
+
+<script>
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, nodes = [], pulses = [], animId, frameCount = 0;
+
+function resize(){W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight}
+
+function initNodes(){
+  nodes = []; pulses = [];
+  const count = Math.min(45, Math.floor((W * H) / 18000));
+  for(let i = 0; i < count; i++){
+    nodes.push({x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.22, vy:(Math.random()-.5)*.22, r:Math.random()*1.2+.5});
+  }
+}
+
+function getEdges(){
+  const e=[];
+  for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+    const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y, d=Math.sqrt(dx*dx+dy*dy);
+    if(d<155) e.push({i,j,d});
+  }
+  return e;
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+
+  // grid
+  ctx.strokeStyle='rgba(90,70,180,0.03)';
+  ctx.lineWidth=1;
+  for(let x=0;x<W;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+  for(let y=0;y<H;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+
+  const edges = getEdges();
+
+  // edges
+  edges.forEach(e=>{
+    const a=(1-e.d/155)*0.13;
+    ctx.strokeStyle=`rgba(120,90,240,${a})`;
+    ctx.lineWidth=0.5;
+    ctx.beginPath();ctx.moveTo(nodes[e.i].x,nodes[e.i].y);ctx.lineTo(nodes[e.j].x,nodes[e.j].y);ctx.stroke();
+  });
+
+  // spawn pulses — very sparse
+  frameCount++;
+  if(frameCount%10===0 && edges.length>0 && pulses.length<40){
+    const e=edges[Math.floor(Math.random()*edges.length)];
+    const flip=Math.random()<.5;
+    pulses.push({from:flip?e.i:e.j, to:flip?e.j:e.i, t:0, speed:0.007+Math.random()*.005});
+  }
+
+  // pulses — very dim
+  pulses=pulses.filter(p=>p.t<=1);
+  pulses.forEach(p=>{
+    const nx=nodes[p.from].x, ny=nodes[p.from].y;
+    const tx=nodes[p.to].x,   ty=nodes[p.to].y;
+    const px=nx+(tx-nx)*p.t,  py=ny+(ty-ny)*p.t;
+
+    // faint glow
+    const grd=ctx.createRadialGradient(px,py,0,px,py,4);
+    grd.addColorStop(0,'rgba(190,165,255,0.25)');
+    grd.addColorStop(1,'rgba(100,80,200,0)');
+    ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fillStyle=grd;ctx.fill();
+
+    // tiny core
+    ctx.beginPath();ctx.arc(px,py,1,0,Math.PI*2);ctx.fillStyle='rgba(220,205,255,0.6)';ctx.fill();
+
+    // faint trail
+    const trail=0.1;
+    const tx2=nx+(tx-nx)*Math.max(0,p.t-trail), ty2=ny+(ty-ny)*Math.max(0,p.t-trail);
+    const lg=ctx.createLinearGradient(tx2,ty2,px,py);
+    lg.addColorStop(0,'rgba(150,120,255,0)');
+    lg.addColorStop(1,'rgba(150,120,255,0.12)');
+    ctx.beginPath();ctx.moveTo(tx2,ty2);ctx.lineTo(px,py);ctx.strokeStyle=lg;ctx.lineWidth=1;ctx.stroke();
+
+    p.t+=p.speed;
+  });
+
+  // nodes
+  nodes.forEach(n=>{
+    ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle='rgba(160,130,255,0.5)';ctx.fill();
+    n.x+=n.vx; n.y+=n.vy;
+    if(n.x<0||n.x>W) n.vx*=-1;
+    if(n.y<0||n.y>H) n.vy*=-1;
+  });
+
+  animId=requestAnimationFrame(draw);
+}
+
+resize(); initNodes(); draw();
+window.addEventListener('resize',()=>{cancelAnimationFrame(animId);resize();initNodes();draw()});
+
+// Web3Forms submission
+document.getElementById('contact-form').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const btn = this.querySelector('button[type=submit]');
+  btn.textContent = 'Отправляю...';
+  btn.disabled = true;
+  try {
+    const res = await fetch('https://api.web3forms.com/submit', {method:'POST', body: new FormData(this)});
+    const data = await res.json();
+    if(data.success){
+      this.style.display = 'none';
+      document.getElementById('success-msg').style.display = 'block';
+    } else {
+      btn.textContent = 'Ошибка, попробуй снова';
+      btn.disabled = false;
+    }
+  } catch {
+    btn.textContent = 'Ошибка, попробуй снова';
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
